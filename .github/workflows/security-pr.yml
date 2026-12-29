@@ -46,23 +46,23 @@ jobs:
             exit 1
           fi
 
-#  semgrep-blade-secrets:
-#    name: Semgrep (Blade, OWASP & Secrets)
-#    runs-on: ubuntu-latest
-#    container:
-#      image: semgrep/semgrep
-#
-#    steps:
-#      - name: Checkout code
-#        uses: actions/checkout@v4
-#
-#      - name: Scan code & Blade templates
-#        run: |
-#          semgrep scan \
-#            --config p/php \
-#            --config p/owasp-top-ten \
-#            --config p/secrets \
-#            --error
+  semgrep-blade-secrets:
+    name: Semgrep (Blade, OWASP & Secrets)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Scan code & Blade templates
+        run: |
+          semgrep scan \
+            --config p/php \
+            --config p/owasp-top-ten \
+            --config p/secrets \
+            --error
 
   composer-audit:
     name: Composer Audit (Dependencies)
