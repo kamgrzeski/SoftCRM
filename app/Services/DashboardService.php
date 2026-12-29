@@ -33,6 +33,7 @@ class DashboardService
     {
         $metrics = $this->getCachedMetrics();
 
+
         return [
             'metrics' => $metrics,
             'currency' => $metrics['currency'],

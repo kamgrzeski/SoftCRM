@@ -40,7 +40,7 @@ class GraphDataService
             ]
         ];
 
-        return app()->chartjs
+        return app('chartjs')
             ->name('taskGraphData')
             ->type('line')
             ->size(['width' => $this->width, 'height' => $this->height])
@@ -79,7 +79,7 @@ class GraphDataService
             ];
         }
 
-        return app()->chartjs
+        return app('chartjs')
             ->name('cashTurnoverGraphData')
             ->type('bar')
             ->size(['width' => $this->width, 'height' => $this->height])

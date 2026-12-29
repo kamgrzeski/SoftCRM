@@ -12,56 +12,56 @@
                 <i class="fas fa-users mr-3"></i>
                 <a href="{{ route('clients.index') }}">
                     <span>Clients</span>
-                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ cache()->get('countClients') }}</span>
+                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $metrics['countClients'] }}</span>
                 </a>
             </li>
             <li class="p-4 hover:bg-gray-700 flex items-center border-b border-gray-700">
                 <i class="fas fa-cog mr-3"></i>
                 <a href="{{ route('employees.index') }}">
                     <span>Employees</span>
-                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ cache()->get('countEmployees') }}</span>
+                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $metrics['countEmployees'] }}</span>
                 </a>
             </li>
             <li class="p-4 hover:bg-gray-700 flex items-center border-b border-gray-700">
                 <i class="fas fa-chart-line mr-3"></i>
                 <a href="{{ route('deals.index') }}">
                     <span>Deals</span>
-                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ cache()->get('countDeals') }}</span>
+                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $metrics['countDeals'] }}</span>
                 </a>
             </li>
             <li class="p-4 hover:bg-gray-700 flex items-center border-b border-gray-700">
                 <i class="fas fa-file-alt mr-3"></i>
                 <a href="{{ route('companies.index') }}">
                     <span>Companies</span>
-                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ cache()->get('countCompanies') }}</span>
+                    <span class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $metrics['countCompanies'] }}</span>
                 </a>
             </li>
             <li class="p-4 hover:bg-gray-700 flex items-center border-b border-gray-700">
                 <i class="fas fa-file-alt mr-3"></i>
                 <a href="{{ route('products.index') }}">
                     <span>Products</span>
-                    <span class="bg-yellow-100 text-yellow-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ cache()->get('countProducts') }}</span>
+                    <span class="bg-yellow-100 text-yellow-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $metrics['countProducts'] }}</span>
                 </a>
             </li>
             <li class="p-4 hover:bg-gray-700 flex items-center border-b border-gray-700">
                 <i class="fas fa-file-alt mr-3"></i>
                 <a href="{{ route('tasks.index') }}">
                     <span>Tasks</span>
-                    <span class="bg-yellow-100 text-yellow-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ cache()->get('countTasks') }}</span>
+                    <span class="bg-yellow-100 text-yellow-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $metrics['countTasks'] }}</span>
                 </a>
             </li>
             <li class="p-4 hover:bg-gray-700 flex items-center border-b border-gray-700">
                 <i class="fas fa-file-alt mr-3"></i>
                 <a href="{{ route('finances.index') }}">
                     <span>Finances</span>
-                    <span class="bg-blue-100 text-blue-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ cache()->get('countFinances') }}</span>
+                    <span class="bg-blue-100 text-blue-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $metrics['countFinances'] }}</span>
                 </a>
             </li>
             <li class="p-4 hover:bg-gray-700 flex items-center border-b border-gray-700">
                 <i class="fas fa-file-alt mr-3"></i>
                 <a href="{{ route('sales.index') }}">
                     <span>Sales</span>
-                    <span class="bg-blue-100 text-blue-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300 ">{{ cache()->get('countSales') }}</span>
+                    <span class="bg-blue-100 text-blue-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300 ">{{ $metrics['countSales'] }}</span>
                 </a>
             </li>
         </ul>
@@ -81,23 +81,23 @@
 
             <li class="flex items-center mt-1">
                 <i class="fa fa-book mr-2" aria-hidden="true"></i>
-                Today income: <span class="ml-1">{{ cache()->get('todayIncome') }}</span>
+                Today income: <span class="ml-1">{{ $metrics['todayIncome'] }}</span>
             </li>
             <li class="flex items-center mt-1">
                 <i class="fa fa-book mr-2" aria-hidden="true"></i>
-                Yesterday income: <span class="ml-1">{{ cache()->get('yesterdayIncome') }}</span>
+                Yesterday income: <span class="ml-1">{{ $metrics['yesterdayIncome'] }}</span>
             </li>
             <li class="flex items-center mt-1">
                 <i class="fa fa-book mr-2" aria-hidden="true"></i>
-                Cash turnover: <span class="ml-1">{{ cache()->get('cashTurnover') }}</span>
+                Cash turnover: <span class="ml-1">{{ $metrics['cashTurnover'] }}</span>
             </li>
             <li class="flex items-center mt-4">
                 <i class="fa fa-cogs mr-1" aria-hidden="true"></i>
-                Operations: <span class="ml-1">{{ cache()->get('countAllRowsInDb') }}</span>
+                Operations: <span class="ml-1">{{ $metrics['countAllRowsInDb'] }}</span>
             </li>
             <li class="flex items-center mt-1">
                 <i class="fa fa-book mr-2" aria-hidden="true"></i>
-                System logs: <span class="ml-1">{{ cache()->get('countSystemLogs') }}</span>
+                System logs: <span class="ml-1">{{ $metrics['countSystemLogs'] }}</span>
             </li>
         </ul>
     </nav>
