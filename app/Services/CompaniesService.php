@@ -21,6 +21,10 @@ class CompaniesService
         $companiesCount = CompanyQueries::getCompaniesInLatestMonth();
         $allCompanies = CompanyQueries::countAll();
 
+        if($companiesCount == 0) {
+            return 0;
+        }
+
         return ($companiesCount / $allCompanies) * 100;
     }
 }

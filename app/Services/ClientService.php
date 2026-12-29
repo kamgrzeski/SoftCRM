@@ -40,6 +40,10 @@ class ClientService
         $clientsCountInLatestMonth = ClientQueries::getCountAllInLatestMonth();
         $allClientCount = ClientQueries::getCountAll();
 
+        if($clientsCountInLatestMonth == 0) {
+            return 0;
+        }
+
         return ($clientsCountInLatestMonth / $allClientCount) * 100;
     }
 }

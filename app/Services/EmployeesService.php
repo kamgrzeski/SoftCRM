@@ -39,6 +39,10 @@ class EmployeesService
         $employeesCountInLatestMonth = EmployeeQueries::getEmployeesInLatestMonth();
         $allEmployees = EmployeeQueries::countAll();
 
+        if($employeesCountInLatestMonth == 0) {
+            return 0;
+        }
+
         return (int) (($employeesCountInLatestMonth / $allEmployees) * 100);
     }
 }

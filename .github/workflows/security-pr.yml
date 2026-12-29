@@ -1,0 +1,82 @@
+name: Security Check (PR to master)
+
+on:
+  pull_request:
+    branches: [ master, dev ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  psalm-laravel:
+    name: Psalm Security Scan (Laravel)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Generate temporary APP_KEY for Psalm
+        run: echo "APP_KEY=$(php -r "echo 'base64:'.base64_encode(random_bytes(32));")" >> "$GITHUB_ENV"
+
+      - name: Psalm Security Scan (Laravel)
+        run: |
+          ./vendor/bin/psalm --taint-analysis --no-progress --report=psalm-report.json || EXIT_CODE=$?
+          if [ ! -f psalm-report.json ]; then
+            echo "Psalm failed before generating report!"
+            exit ${EXIT_CODE:-1}
+          fi
+          SECURITY_ISSUES=$(jq '[.[] | select((.type | startswith("Tainted")) or (.taint_trace != null))]' psalm-report.json)
+          COUNT=$(echo "$SECURITY_ISSUES" | jq 'length')
+          if [ "$COUNT" -gt 0 ]; then
+            echo "$SECURITY_ISSUES" | jq -r '.[] | "::error file=\(.file_name),line=\(.line_from)::\(.file_name):\(.line_from) [\(.type)] \(.message)"'
+            exit 1
+          fi
+
+#  semgrep-blade-secrets:
+#    name: Semgrep (Blade, OWASP & Secrets)
+#    runs-on: ubuntu-latest
+#    container:
+#      image: semgrep/semgrep
+#
+#    steps:
+#      - name: Checkout code
+#        uses: actions/checkout@v4
+#
+#      - name: Scan code & Blade templates
+#        run: |
+#          semgrep scan \
+#            --config p/php \
+#            --config p/owasp-top-ten \
+#            --config p/secrets \
+#            --error
+
+  composer-audit:
+    name: Composer Audit (Dependencies)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+
+      - name: Audit packages for known CVEs
+        run: composer audit --locked
