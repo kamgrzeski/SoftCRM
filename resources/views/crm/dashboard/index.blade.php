@@ -21,9 +21,9 @@
                     <div class="flex flex-col md:flex-row gap-4">
                         <div class="flex-1 bg-white border p-4 text-white">
                             <div class="text-black p-3 border">
-                                Latest tasks <span class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/10"> {{ cache()->get('countTasks') }}</span>
+                                Latest tasks <span class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/10"> {{ $metrics['countTasks'] }}</span>
                                 <span class="float-right">
-                                    Completed: {{ cache()->get('completedTasks') }} | Uncompleted: {{ cache()->get('uncompletedTasks') }}
+                                    Completed: {{ $metrics['completedTasks'] }} | Uncompleted: {{ $metrics['uncompletedTasks'] }}
                                 </span>
                             </div>
                             <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 border">
@@ -78,7 +78,7 @@
                         </div>
                         <div class="flex-1 bg-white border p-4 text-white">
                             <div class="text-black p-3 border">
-                                Latest add products <span class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/10"> {{ cache()->get('countProducts') }}</span>
+                                Latest add products <span class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/10"> {{ $metrics['countProducts'] }}</span>
                             </div>
                             <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 border">
                                 <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 border">

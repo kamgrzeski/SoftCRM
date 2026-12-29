@@ -3,8 +3,8 @@
         <div class="flex items-center">
             <i class="fas fa-user-friends fa-2x"></i>
             <div class="ml-4">
-                <h2 class="text-lg font-bold">Clients: {{ cache()->get('countClients') }} ({{ cache()->get('deactivatedClients') }})</h2>
-                <p class="text-sm">{{ cache()->get('clientsInLatestMonth') }}% increase in 30 days.</p>
+                <h2 class="text-lg font-bold">Clients: {{ $metrics['countClients'] }} ({{ $metrics['deactivatedClients'] }})</h2>
+                <p class="text-sm">{{ $metrics['clientsInLatestMonth'] }}% increase in 30 days.</p>
             </div>
         </div>
     </div>
@@ -13,8 +13,8 @@
         <div class="flex items-center">
             <i class="fas fa-building fa-2x"></i>
             <div class="ml-4">
-                <h2 class="text-lg font-bold">Companies: {{ cache()->get('countCompanies') }} ({{ cache()->get('deactivatedCompanies') }})</h2>
-                <p class="text-sm">{{ cache()->get('companiesInLatestMonth') }}%% increase in 30 days.</p>
+                <h2 class="text-lg font-bold">Companies: {{ $metrics['countCompanies'] }} ({{ $metrics['deactivatedCompanies'] }})</h2>
+                <p class="text-sm">{{ $metrics['companiesInLatestMonth'] }}%% increase in 30 days.</p>
             </div>
         </div>
     </div>
@@ -23,8 +23,8 @@
         <div class="flex items-center">
             <i class="fas fa-users fa-2x"></i>
             <div class="ml-4">
-                <h2 class="text-lg font-bold">Employees: {{ cache()->get('countFinances') }}({{ cache()->get('deactivatedEmployees') }})</h2>
-                <p class="text-sm">{{ cache()->get('employeesInLatestMonth') }}% increase in 30 days.</p>
+                <h2 class="text-lg font-bold">Employees: {{ $metrics['countFinances'] }}({{ $metrics['deactivatedEmployees'] }})</h2>
+                <p class="text-sm">{{ $metrics['employeesInLatestMonth'] }}% increase in 30 days.</p>
             </div>
         </div>
     </div>
@@ -33,8 +33,8 @@
         <div class="flex items-center">
             <i class="fas fa-paperclip fa-2x"></i>
             <div class="ml-4">
-                <h2 class="text-lg font-bold">Deals: {{ cache()->get('countDeals') }} ({{ cache()->get('deactivatedDeals') }})</h2>
-                <p class="text-sm">{{ cache()->get('dealsInLatestMonth') }}% increase in 30 days.</p>
+                <h2 class="text-lg font-bold">Deals: {{ $metrics['countDeals'] }} ({{ $metrics['deactivatedDeals'] }})</h2>
+                <p class="text-sm">{{ $metrics['dealsInLatestMonth'] }}% increase in 30 days.</p>
             </div>
         </div>
     </div>

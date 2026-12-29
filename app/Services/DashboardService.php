@@ -51,7 +51,7 @@ class DashboardService
         $this->getCachedMetrics();
     }
 
-    private function getCachedMetrics(): array
+    public function getCachedMetrics(): array
     {
         $ttl = config('crm.dashboard_cache_ttl', 3600);
 

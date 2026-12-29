@@ -2,27 +2,24 @@
 
 namespace App\Providers;
 
+use App\Services\DashboardService;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View as BladeView;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
-    public function register()
+    public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
-        //
+        View::composer('*', function (BladeView $view): void {
+            if (! $view->offsetExists('metrics')) {
+                $view->with('metrics', app(DashboardService::class)->getCachedMetrics());
+            }
+        });
     }
 }

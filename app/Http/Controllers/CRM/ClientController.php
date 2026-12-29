@@ -94,7 +94,7 @@ class ClientController extends Controller
         $this->dispatchSync(new StoreClientJob($request->validated(), auth()->user()));
 
         // StoreSystemLogJob is a job that stores the system log.
-        $this->dispatchSync(new StoreSystemLogJob('ClientsModel has been added.', 201, auth()->id()));
+        $this->dispatchSync(new StoreSystemLogJob('ClientsModel has been added.', 201, auth()->user()));
 
         // Redirect to the clients page with a success message.
         return redirect()->to('clients')->with('message_success', $this->getMessage('messages.client_store'));
