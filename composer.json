@@ -21,6 +21,7 @@
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "v8.6",
         "phpunit/phpunit": "^11.0.1",
+        "psalm/plugin-laravel": "^3.0",
         "vimeo/psalm": "^6.5"
     },
     "autoload": {
