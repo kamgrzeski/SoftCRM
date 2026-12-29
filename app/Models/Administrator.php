@@ -36,14 +36,4 @@ class Administrator extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
-
-    /**
-     * Get user information by IP.
-     *
-     * @return mixed
-     */
-    public function getUserInformation()
-    {
-        return unserialize(file_get_contents("http://www.geoplugin.net/php.gp?ip=$this->ip"));
-    }
 }

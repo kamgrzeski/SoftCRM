@@ -17,20 +17,20 @@ class ChangePasswordJob implements ShouldQueue
     private string $oldPassword;
     private string $newPassword;
     private string $confirmNewPassword;
-    private Administrator $adminModel;
+    private Administrator $administrator;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(array $validatedData, Administrator $adminModel)
+    public function __construct(array $validatedData, Administrator $administrator)
     {
         $this->oldPassword = $validatedData['old_password'];
         $this->newPassword = $validatedData['new_password'];
         $this->confirmNewPassword = $validatedData['confirm_password'];
 
-        $this->adminModel = $adminModel;
+        $this->administrator = $administrator;
     }
 
     /**
@@ -40,7 +40,7 @@ class ChangePasswordJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $this->adminModel->update([
+        $this->administrator->update([
             'password' => Hash::make($this->newPassword),
             'updated_at' => now()
         ]);

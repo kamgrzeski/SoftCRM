@@ -9,17 +9,27 @@ class SystemLog extends Model
 {
     use HasFactory;
 
-    public string $ip = '66.249.69.115'; // googlebot
+    protected $fillable = [
+        'admin_id',
+        'actions',
+        'status_code',
+        'date',
+        'ip_address',
+        'city',
+        'country',
+    ];
+
+    public string $ip = '66.249.69.115';
 
     public $timestamps = false;
 
-    public function __construct()
+    public function __construct(array $attributes = [])
     {
-        parent::__construct();
+        parent::__construct($attributes);
 
         $hostName = request()->getHttpHost();
 
-        if (strpos($hostName, 'localhost') != 0) {
+        if (strpos($hostName, 'localhost') !== 0) {
             $this->ip = request()->ip();
         }
     }

@@ -3,8 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\SystemLog;
+use App\Services\GeoIpService;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -14,41 +14,26 @@ class StoreSystemLogJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    private string $actions;
-    private int $statusCode;
-    private Authenticatable $authUser;
+    public function __construct(
+        private string $actions,
+        private int $statusCode,
+        private ?int $adminId
+    ) {}
 
-    /**
-     * Create a new job instance.
-     *
-     * @return void
-     */
-    public function __construct(string $actions, int $statusCode, Authenticatable $authUser)
+    public function handle(GeoIpService $geoIpService): void
     {
-        $this->actions = $actions;
-        $this->statusCode = $statusCode;
-        $this->authUser = $authUser;
-    }
+        $ip = request()->ip();
 
-    /**
-     * Execute the job.
-     *
-     * @return void
-     */
-    public function handle(): void
-    {
-        $userInformation = $this->authUser->getUserInformation();
+        $userInformation = $geoIpService->getUserInformation($ip);
 
-        $model = new SystemLog();
-
-        $model->admin_id = $this->authUser->id;
-        $model->actions = $this->actions;
-        $model->status_code = $this->statusCode;
-        $model->date = now();
-        $model->ip_address = $userInformation['geoplugin_request'];
-        $model->city = $userInformation['geoplugin_city'];
-        $model->country = $userInformation['geoplugin_countryName'];
-
-        $model->save();
+        SystemLog::create([
+            'admin_id' => $this->adminId,
+            'actions' => $this->actions,
+            'status_code' => $this->statusCode,
+            'date' => now(),
+            'ip_address' => $userInformation['ip'] ?? null,
+            'city' => $userInformation['city'] ?? null,
+            'country' => $userInformation['country'] ?? null,
+        ]);
     }
 }
