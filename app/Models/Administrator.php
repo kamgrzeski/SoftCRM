@@ -16,7 +16,7 @@ class Administrator extends Authenticatable
      *
      * role_type is intentionally not mass assignable: it must never be set from request data.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name', 'email', 'password',
@@ -25,7 +25,7 @@ class Administrator extends Authenticatable
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [
         'password', 'remember_token',
@@ -34,7 +34,7 @@ class Administrator extends Authenticatable
     /**
      * The attributes that should be cast to native types.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'email_verified_at' => 'datetime',

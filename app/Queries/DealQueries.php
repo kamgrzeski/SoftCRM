@@ -28,7 +28,7 @@ class DealQueries
      */
     public static function countAll(): int
     {
-        return Deal::all()->count();
+        return Deal::count();
     }
 
     /**

@@ -59,7 +59,7 @@ class CompanyQueries
      */
     public static function countAll(): int
     {
-        return Company::all()->count();
+        return Company::count();
     }
 
     /**

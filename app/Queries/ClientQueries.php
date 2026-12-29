@@ -49,7 +49,7 @@ class ClientQueries
      */
     public static function getCountAll(): int
     {
-        return Client::all()->count();
+        return Client::count();
     }
 
     /**

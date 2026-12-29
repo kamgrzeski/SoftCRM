@@ -23,7 +23,7 @@ class SettingQueries
 
     public static function getSettingValue(string $key)
     {
-        return Setting::where('key', $key)->get()->last()?->value;
+        return Setting::where('key', $key)->latest('id')->value('value');
     }
 
     /**

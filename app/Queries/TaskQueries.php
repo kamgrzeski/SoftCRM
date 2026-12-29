@@ -64,7 +64,7 @@ class TaskQueries
      */
     public static function getEmployeesTaskCount(mixed $id): int
     {
-        return Task::where('employee_id', $id)->get()->count();
+        return Task::where('employee_id', $id)->count();
     }
 
     /**

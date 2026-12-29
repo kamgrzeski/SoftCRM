@@ -38,7 +38,7 @@ class EmployeeQueries
      */
     public static function countAll(): int
     {
-        return Employee::all()->count();
+        return Employee::count();
     }
 
     /**
