@@ -20,7 +20,8 @@
         "laravel/pint": "^1.13",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "v8.6",
-        "phpunit/phpunit": "^11.0.1"
+        "phpunit/phpunit": "^11.0.1",
+        "vimeo/psalm": "^6.5"
     },
     "autoload": {
         "psr-4": {
