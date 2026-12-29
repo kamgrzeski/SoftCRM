@@ -104,7 +104,7 @@ class DealsController extends Controller
         $this->dispatchSync(new StoreDealJob($request->validated(), auth()->user()));
 
         // Log the action.
-        $this->dispatchSync(new StoreSystemLogJob('Deal has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Deal has been added.', 201, auth()->id()));
 
         // Redirect back with a success message.
         return redirect()->to('deals')->with('message_success', $this->getMessage('messages.deal_store'));
@@ -145,7 +145,7 @@ class DealsController extends Controller
         $deal->delete();
 
         // Log the action.
-        $this->dispatchSync(new StoreSystemLogJob('Deals has been deleted with id: ' . $deal->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Deals has been deleted with id: ' . $deal->id, 201, auth()->id()));
 
         // Redirect back with a success message.
         return redirect()->to('deals')->with('message_success', $this->getMessage('messages.deal_delete'));
@@ -164,7 +164,7 @@ class DealsController extends Controller
         $this->dispatchSync(new UpdateDealJob(['is_active' => ! $deal->is_active], $deal));
 
         // Log the action.
-        $this->dispatchSync(new StoreSystemLogJob('Deals has been enabled with id: ' . $deal->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Deals has been enabled with id: ' . $deal->id, 201, auth()->id()));
 
         // Redirect back with a success message.
         return redirect()->to('deals')->with('message_success', $this->getMessage('messages.deal_update'));
@@ -184,7 +184,7 @@ class DealsController extends Controller
         $this->dispatchSync(new StoreDealTermJob($request->validated(), $deal));
 
         // Log the action.
-        $this->dispatchSync(new StoreSystemLogJob('Deals terms has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Deals terms has been added.', 201, auth()->id()));
 
         // Redirect back with a success message.
         return redirect()->route('deals.view', $deal)->with('message_success', $this->getMessage('messages.deal_term_store'));
@@ -216,7 +216,7 @@ class DealsController extends Controller
         $dealTerm->delete();
 
         // Log the action.
-        $this->dispatchSync(new StoreSystemLogJob('Deal terms has been deleted with id: ' . $dealTerm->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Deal terms has been deleted with id: ' . $dealTerm->id, 201, auth()->id()));
 
         // Redirect back with a success message.
         return redirect()->back()->with('message_success', $this->getMessage('messages.deal_term_delete'));

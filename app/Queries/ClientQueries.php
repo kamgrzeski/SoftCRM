@@ -31,7 +31,7 @@ class ClientQueries
     {
         return Client::orderByDesc('id')
             ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+                ->get()->last()->value ?? 10);
     }
 
     /**

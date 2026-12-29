@@ -82,7 +82,7 @@ class ProductsController extends Controller
         $this->dispatchSync(new StoreProductJob($request->validated(), auth()->user()));
 
         // Store a system log.
-        $this->dispatchSync(new StoreSystemLogJob('Product has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Product has been added.', 201, auth()->id()));
 
         // Redirect to the products page with a success message.
         return redirect()->to('products')->with('message_success', $this->getMessage('messages.product_store'));
@@ -123,7 +123,7 @@ class ProductsController extends Controller
         $product->delete();
 
         // Store a system log.
-        $this->dispatchSync(new StoreSystemLogJob('ProductsModel has been deleted with id: ' . $product->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('ProductsModel has been deleted with id: ' . $product->id, 201, auth()->id()));
 
         // Redirect to the products page with a success message.
         return redirect()->to('products')->with('message_success', $this->getMessage('messages.product_delete'));
@@ -142,7 +142,7 @@ class ProductsController extends Controller
         $this->dispatchSync(new UpdateProductJob(['is_active' => $product->is_active], $product));
 
         // Store a system log.
-        $this->dispatchSync(new StoreSystemLogJob('ProductsModel has been enabled with id: ' . $product->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('ProductsModel has been enabled with id: ' . $product->id, 201, auth()->id()));
 
         // Redirect to the products page with a success message.
         return redirect()->to('products')->with('message_success', $this->getMessage('messages.product_update'));

@@ -48,7 +48,7 @@ class SettingsController extends Controller
         $this->dispatchSync(new UpdateSettingsJob($validatedData));
 
         // Dispatch the StoreSystemLogJob to store the system log
-        $this->dispatchSync(new StoreSystemLogJob('SettingsModel has been changed.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('SettingsModel has been changed.', 201, auth()->id()));
 
         //forgot cache of loading circle
         cache()->forget('loadingCircle');

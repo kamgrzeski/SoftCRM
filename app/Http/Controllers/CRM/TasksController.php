@@ -94,7 +94,7 @@ class TasksController extends Controller
         $this->dispatchSync(new StoreTaskJob($request->validated(), auth()->user()));
 
         // Log the task creation.
-        $this->dispatchSync(new StoreSystemLogJob('Task has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Task has been added.', 201, auth()->id()));
 
         // Redirect to the tasks page with a success message.
         return redirect()->to('tasks')->with('message_success', $this->getMessage('messages.task_store'));
@@ -135,7 +135,7 @@ class TasksController extends Controller
         $task->delete();
 
         // Log the task deletion.
-        $this->dispatchSync(new StoreSystemLogJob('Tasks has been deleted with id: ' . $task->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Tasks has been deleted with id: ' . $task->id, 201, auth()->id()));
 
         // Redirect to the tasks page with a success message.
         return redirect()->to('tasks')->with('message_success', $this->getMessage('messages.task_delete'));
@@ -154,7 +154,7 @@ class TasksController extends Controller
         $this->dispatchSync(new UpdateTaskJob(['is_active' => ! $task->is_active], $task));
 
         // Log the task status change.
-        $this->dispatchSync(new StoreSystemLogJob('Tasks has been enabled with id: ' . $task->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Tasks has been enabled with id: ' . $task->id, 201, auth()->id()));
 
         // Redirect to the tasks page with a success message.
         return redirect()->to('tasks')->with('message_success', $this->getMessage('messages.task_update'));
@@ -173,7 +173,7 @@ class TasksController extends Controller
         $this->dispatchSync(new UpdateTaskJob(['completed' => ! $task->completed], $task));
 
         // Log the task completion.
-        $this->dispatchSync(new StoreSystemLogJob('Tasks has been completed with id: ' . $task->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Tasks has been completed with id: ' . $task->id, 201, auth()->id()));
 
         // Redirect to the tasks page with a success message.
         return redirect()->back()->with('message_success', $this->getMessage('messages.task_completed'));
