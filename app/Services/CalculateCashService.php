@@ -18,19 +18,25 @@ class CalculateCashService
      */
     public function loadCountCashTurnover(): mixed
     {
-        $productSum = Product::sum(function ($product) {
-            return $product->price * $product->count;
-        });
+        $productSum = Product::query()
+            ->selectRaw('COALESCE(SUM(price * count), 0) as total')
+            ->value('total');
 
-        $salesSum = Sale::sum(function ($sale) {
-            return $sale->price * $sale->quantity;
-        });
+        $salesSum = Sale::query()
+            ->selectRaw('COALESCE(SUM(price * quantity), 0) as total')
+            ->value('total');
 
         $financesSum = Finance::sum('net');
 
         $officialSum = $productSum + $salesSum + $financesSum;
 
-        return Money::{SettingQueries::getSettingValue('currency')}($officialSum);
+        $currency = SettingQueries::getSettingValue('currency');
+
+        if($currency) {
+            return Money::{$currency}($officialSum);
+        } else {
+            return false;
+        }
     }
 
     /**
@@ -39,11 +45,13 @@ class CalculateCashService
     public function loadCountTodayIncome(): mixed
     {
         $productSum = Product::whereDate('created_at', Carbon::today())
+            ->get()
             ->sum(function ($product) {
                 return $product->price * $product->count;
             });
 
         $salesSum = Sale::whereDate('created_at', Carbon::today())
+            ->get()
             ->sum(function ($sale) {
                 return $sale->price * $sale->quantity;
             });
@@ -52,7 +60,13 @@ class CalculateCashService
 
         $todayIncome = $productSum + $salesSum + $financesSum;
 
-        return Money::{SettingQueries::getSettingValue('currency')}($todayIncome);
+        $currency = SettingQueries::getSettingValue('currency');
+
+        if($currency) {
+            return Money::{$currency}($todayIncome);
+        } else {
+            return false;
+        }
     }
 
     /**
@@ -61,11 +75,13 @@ class CalculateCashService
     public function loadCountYesterdayIncome(): mixed
     {
         $productSum = Product::whereDate('created_at', Carbon::yesterday())
+            ->get()
             ->sum(function ($product) {
                 return $product->price * $product->count;
             });
 
         $salesSum = Sale::whereDate('created_at', Carbon::yesterday())
+            ->get()
             ->sum(function ($sale) {
                 return $sale->price * $sale->quantity;
             });
@@ -74,7 +90,13 @@ class CalculateCashService
 
         $yesterdayIncome = $productSum + $salesSum + $financesSum;
 
-        return Money::{SettingQueries::getSettingValue('currency')}($yesterdayIncome);
+        $currency = SettingQueries::getSettingValue('currency');
+
+        if($currency) {
+            return Money::{$currency}($yesterdayIncome);
+        } else {
+            return false;
+        }
     }
 
     /**
@@ -94,28 +116,29 @@ class CalculateCashService
         return $counter;
     }
 
-    public function loadTaskEveryMonth(bool $isCompleted): array
+    public function loadTaskEveryMonth(): array
     {
         $dates = collect();
-        foreach (range(-6, 0) as $i) {
-            $date = Carbon::now()->addDays($i)->format('Y-m-d');
-            $dates->put($date, 0);
+
+        $startDate = Carbon::now()->subDays(6)->startOfDay();
+        $endDate = Carbon::now()->endOfDay();
+
+        while ($startDate->lte($endDate)) {
+            $dates->put($startDate->format('Y-m-d'), 0);
+            $startDate->addDay();
         }
 
-        $query = Task::where('created_at', '>=', $dates->keys()->first())
+        $query = Task::where('created_at', '>=', Carbon::now()->subDays(6)->startOfDay());
+
+        $posts = $query
+            ->reorder()
             ->groupBy(DB::raw('DATE(created_at)'))
-            ->orderBy('created_at');
+            ->get([
+                DB::raw('DATE(created_at) as date'),
+                DB::raw('COUNT(*) as count')
+            ])
+            ->pluck('count', 'date');
 
-        if ($isCompleted) {
-            $query->where('completed', 1);
-        }
-
-        $posts = $query->get([
-            DB::raw('DATE(created_at) as date'),
-            DB::raw('COUNT(*) as "count"')
-        ])->pluck('count', 'date');
-
-        // Merge posts data with the default zeroed dates
         $dates = $dates->merge($posts);
 
         return $dates->values()->toArray();

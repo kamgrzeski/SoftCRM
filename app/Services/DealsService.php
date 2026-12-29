@@ -24,6 +24,10 @@ class DealsService
         $dealsInLatestMonth = DealQueries::getDealsInLatestMonth();
         $allDeals = DealQueries::countAll();
 
+        if($dealsInLatestMonth->count() == 0) {
+            return 0;
+        }
+
         return (int) (($dealsInLatestMonth->count() / $allDeals) * 100);
     }
 

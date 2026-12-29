@@ -1,4 +1,4 @@
-# SoftCRM System in Laravel 11 with PHP [>8.2]
+# SoftCRM System in Laravel 12.78 with PHP [>8.3]
 <p align="center">
   <img src="https://i.ibb.co/z8ssKdN/Przechwytywanie.jpg">
 </p>

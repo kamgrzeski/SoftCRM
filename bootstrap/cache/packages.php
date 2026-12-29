@@ -1,14 +1,21 @@
 <?php return array (
   'barryvdh/laravel-dompdf' => 
   array (
+    'aliases' => 
+    array (
+      'PDF' => 'Barryvdh\\DomPDF\\Facade\\Pdf',
+      'Pdf' => 'Barryvdh\\DomPDF\\Facade\\Pdf',
+    ),
     'providers' => 
     array (
       0 => 'Barryvdh\\DomPDF\\ServiceProvider',
     ),
-    'aliases' => 
+  ),
+  'barryvdh/laravel-ide-helper' => 
+  array (
+    'providers' => 
     array (
-      'Pdf' => 'Barryvdh\\DomPDF\\Facade\\Pdf',
-      'PDF' => 'Barryvdh\\DomPDF\\Facade\\Pdf',
+      0 => 'Barryvdh\\LaravelIdeHelper\\IdeHelperServiceProvider',
     ),
   ),
   'cknow/laravel-money' => 
@@ -20,13 +27,13 @@
   ),
   'icehouse-ventures/laravel-chartjs' => 
   array (
-    'providers' => 
-    array (
-      0 => 'IcehouseVentures\\LaravelChartjs\\Providers\\ChartjsServiceProvider',
-    ),
     'aliases' => 
     array (
       'Chartjs' => 'IcehouseVentures\\LaravelChartjs\\Facades\\Chartjs',
+    ),
+    'providers' => 
+    array (
+      0 => 'IcehouseVentures\\LaravelChartjs\\Providers\\ChartjsServiceProvider',
     ),
   ),
   'laravel/tinker' => 

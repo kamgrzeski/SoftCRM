@@ -50,6 +50,7 @@ class DashboardController extends Controller
      */
     public function index(): \Illuminate\View\View
     {
+
         $this->storeInCacheUsableVariables();
 
         $graph = new GraphDataService();
