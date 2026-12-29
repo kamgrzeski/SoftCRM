@@ -86,7 +86,7 @@ class CompaniesController extends Controller
         $this->dispatchSync(new StoreCompanyJob($request->validated(), auth()->user()));
 
         // Store system log.
-        $this->dispatchSync(new StoreSystemLogJob('CompaniesModel has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('CompaniesModel has been added.', 201, auth()->id()));
 
         // Redirect back with message.
         return redirect()->to('companies')->with('message_success', $this->getMessage('messages.companies_store'));
@@ -127,7 +127,7 @@ class CompaniesController extends Controller
         $company->delete();
 
         // Store system log.
-        $this->dispatchSync(new StoreSystemLogJob('CompaniesModel has been deleted with id: ' . $company->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('CompaniesModel has been deleted with id: ' . $company->id, 201, auth()->id()));
 
         // Redirect back with message.
         return redirect()->to('companies')->with('message_success', $this->getMessage('messages.companies_delete'));
@@ -146,7 +146,7 @@ class CompaniesController extends Controller
         $this->dispatchSync(new UpdateCompanyJob(['is_active' => ! $company->is_active], $company));
 
         // Store system log.
-        $this->dispatchSync(new StoreSystemLogJob('CompaniesModel has been updated.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('CompaniesModel has been updated.', 201, auth()->id()));
 
         // Redirect back with message.
         return redirect()->back()->with('message_success', $this->getMessage('messages.companies_update'));

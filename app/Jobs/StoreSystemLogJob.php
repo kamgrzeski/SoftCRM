@@ -17,7 +17,7 @@ class StoreSystemLogJob implements ShouldQueue
     public function __construct(
         private string $actions,
         private int $statusCode,
-        private ?int $adminId
+        private int $adminId
     ) {}
 
     public function handle(GeoIpService $geoIpService): void

@@ -30,7 +30,7 @@ class FinancesController extends Controller
     public function processRenderCreateForm()
     {
         // Return the view with the companies.
-        return view('crm.finances.create')->with(['companies' => CompanyQueries::getAll(true)]);
+        return view('crm.finances.create')->with(['companies' => CompanyQueries::getAll()]);
     }
 
     /**
@@ -86,7 +86,7 @@ class FinancesController extends Controller
         $this->dispatchSync(new StoreFinanceJob($request->validated(), auth()->user()));
 
         // StoreSystemLogJob is a job that stores the system log.
-        $this->dispatchSync(new StoreSystemLogJob('FinancesModel has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('FinancesModel has been added.', 201, auth()->id()));
 
         // Redirect to the finances page with a success message.
         return redirect()->to('finances')->with('message_success', $this->getMessage('messages.finance_store'));
@@ -122,7 +122,7 @@ class FinancesController extends Controller
         $finance->delete();
 
         // StoreSystemLogJob is a job that stores the system log.
-        $this->dispatchSync(new StoreSystemLogJob('FinancesModel has been deleted with id: ' . $finance->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('FinancesModel has been deleted with id: ' . $finance->id, 201, auth()->id()));
 
         // Redirect to the finances page with a success message.
         return redirect()->to('finances')->with('message_success', $this->getMessage('messages.finance_delete'));
@@ -141,7 +141,7 @@ class FinancesController extends Controller
         $this->dispatchSync(new UpdateFinanceJob(['is_active' => ! $finance->is_active], $finance));
 
         // StoreSystemLogJob is a job that stores the system log.
-        $this->dispatchSync(new StoreSystemLogJob('FinancesModel has been enabled with id: ' . $finance->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('FinancesModel has been enabled with id: ' . $finance->id, 201, auth()->id()));
 
         // Redirect to the finances page with a success message.
         return redirect()->to('finances')->with('message_success', $this->getMessage('messages.finance_update'));

@@ -14,9 +14,7 @@ class ChangePasswordJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    private string $oldPassword;
     private string $newPassword;
-    private string $confirmNewPassword;
     private Administrator $administrator;
 
     /**
@@ -26,9 +24,7 @@ class ChangePasswordJob implements ShouldQueue
      */
     public function __construct(array $validatedData, Administrator $administrator)
     {
-        $this->oldPassword = $validatedData['old_password'];
         $this->newPassword = $validatedData['new_password'];
-        $this->confirmNewPassword = $validatedData['confirm_password'];
 
         $this->administrator = $administrator;
     }

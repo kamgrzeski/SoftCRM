@@ -86,7 +86,7 @@ class EmployeesController extends Controller
         $this->dispatchSync(new StoreEmployeeJob($request->validated(), auth()->user()));
 
         // Dispatch the job to store the system log.
-        $this->dispatchSync(new StoreSystemLogJob('Employees has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Employees has been added.', 201, auth()->id()));
 
         // Redirect to the employees page with a success message.
         return redirect()->to('employees')->with('message_success', $this->getMessage('messages.employee_store'));
@@ -127,7 +127,7 @@ class EmployeesController extends Controller
         $employee->delete();
 
         // Dispatch the job to store the system log.
-        $this->dispatchSync(new StoreSystemLogJob('Employees has been deleted with id: ' . $employee->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Employees has been deleted with id: ' . $employee->id, 201, auth()->id()));
 
         // Redirect to the employees page with a success message.
         return redirect()->to('employees')->with('message_success', $this->getMessage('messages.employee_delete'));
@@ -146,7 +146,7 @@ class EmployeesController extends Controller
         $this->dispatchSync(new UpdateEmployeeJob(['is_active' => ! $employee->is_active], $employee));
 
         // Dispatch the job to store the system log.
-        $this->dispatchSync(new StoreSystemLogJob('Employees has been enabled with id: ' . $employee->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('Employees has been enabled with id: ' . $employee->id, 201, auth()->id()));
 
         // Redirect to the employees page with a success message.
         return redirect()->to('employees')->with('message_success', $this->getMessage('messages.employee_update'));

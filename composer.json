@@ -17,6 +17,7 @@
         "cknow/laravel-money": "^v8.5.0",
         "fakerphp/faker": "^1.24",
         "icehouse-ventures/laravel-chartjs": "^4.2",
+        "larastan/larastan": "^3.0",
         "laravel/pint": "^1.33",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "v8.6",

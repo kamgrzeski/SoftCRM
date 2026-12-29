@@ -26,7 +26,7 @@ class GraphDataService
                 "pointBackgroundColor" => "rgba(38, 185, 154, 0.7)",
                 "pointHoverBackgroundColor" => "#fff",
                 "pointHoverBorderColor" => "rgba(220,220,220,1)",
-                'data' => $cash->loadTaskEveryMonth(false)
+                'data' => $cash->loadTaskEveryMonth()
             ],
             [
                 "label" => "Completed tasks",
@@ -36,11 +36,11 @@ class GraphDataService
                 "pointBackgroundColor" => "rgba(38, 185, 154, 0.7)",
                 "pointHoverBackgroundColor" => "#fff",
                 "pointHoverBorderColor" => "rgba(220,220,220,1)",
-                'data' => $cash->loadTaskEveryMonth(true)
+                'data' => $cash->loadTaskEveryMonth()
             ]
         ];
 
-        return app()->chartjs
+        return app('chartjs')
             ->name('taskGraphData')
             ->type('line')
             ->size(['width' => $this->width, 'height' => $this->height])
@@ -79,7 +79,7 @@ class GraphDataService
             ];
         }
 
-        return app()->chartjs
+        return app('chartjs')
             ->name('cashTurnoverGraphData')
             ->type('bar')
             ->size(['width' => $this->width, 'height' => $this->height])

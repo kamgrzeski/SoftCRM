@@ -86,7 +86,7 @@ class SalesController extends Controller
         $this->dispatchSync(new StoreSaleJob($request->validated(), auth()->user()));
 
         // Dispatch the job to store the system log.
-        $this->dispatchSync(new StoreSystemLogJob('SalesModel has been added.', 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('SalesModel has been added.', 201, auth()->id()));
 
         // Redirect to the sales list page with a success message.
         return redirect()->to('sales')->with('message_success', $this->getMessage('messages.sale_store'));
@@ -122,7 +122,7 @@ class SalesController extends Controller
         $sale->delete();
 
         // Dispatch the job to store the system log.
-        $this->dispatchSync(new StoreSystemLogJob('SalesModel has been deleted with id: ' . $sale->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('SalesModel has been deleted with id: ' . $sale->id, 201, auth()->id()));
 
         // Redirect to the sales list page with a success message.
         return redirect()->to('sales')->with('message_success', $this->getMessage('messages.sale_delete'));
@@ -141,7 +141,7 @@ class SalesController extends Controller
         $this->dispatchSync(new UpdateSaleJob(['is_active' => ! $sale->is_active], $sale));
 
         // Dispatch the job to store the system log.
-        $this->dispatchSync(new StoreSystemLogJob('SalesModel has been enabled with id: ' . $sale->id, 201, auth()->user()));
+        $this->dispatchSync(new StoreSystemLogJob('SalesModel has been enabled with id: ' . $sale->id, 201, auth()->id()));
 
         // Redirect to the sales list page with a success message.
         return redirect()->to('sales')->with('message_success', $this->getMessage('messages.sale_update'));

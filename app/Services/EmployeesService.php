@@ -23,7 +23,7 @@ class EmployeesService
         $employees = Employee::orderBy('created_at')->get();
 
         foreach ($employees as $employee) {
-            Arr::add($employee, 'taskCount', TaskQueries::getEmployeesTaskCount($employee->id));
+            Arr::add($employee->toArray(), 'taskCount', TaskQueries::getEmployeesTaskCount($employee->id));
         }
 
         return $employees;
