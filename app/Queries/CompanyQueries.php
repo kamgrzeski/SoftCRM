@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\Company;
-use App\Models\Setting;
 
 /**
  * Class CompaniesQueries
@@ -30,8 +29,7 @@ class CompanyQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Company::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 
     /**

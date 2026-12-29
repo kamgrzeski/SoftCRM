@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\Finance;
-use App\Models\Setting;
 
 /**
  * Class FinancesQueries
@@ -30,7 +29,6 @@ class FinanceQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Finance::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 }

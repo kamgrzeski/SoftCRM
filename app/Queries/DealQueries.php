@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\Deal;
-use App\Models\Setting;
 
 /**
  * Class DealsQueries
@@ -50,7 +49,6 @@ class DealQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Deal::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 }

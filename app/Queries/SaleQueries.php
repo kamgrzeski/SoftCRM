@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\Sale;
-use App\Models\Setting;
 
 /**
  * Class SalesQueries
@@ -40,7 +39,6 @@ class SaleQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Sale::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 }

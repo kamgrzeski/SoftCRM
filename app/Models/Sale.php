@@ -11,9 +11,10 @@ class Sale extends Model
 {
     use HasFactory, SoftDeletes, BelongsToProduct;
 
-    protected $fillable = ['name', 'quantity', 'price', 'date_of_payment', 'product_id', 'is_active', 'admin_id'];
+    protected $fillable = ['name', 'quantity', 'price', 'date_of_payment', 'product_id', 'is_active'];
 
     protected $casts = [
-        'date_of_payment' => 'datetime'
+        'date_of_payment' => 'datetime',
+        'is_active' => 'boolean',
     ];
 }

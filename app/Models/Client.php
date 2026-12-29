@@ -13,6 +13,10 @@ class Client extends Model
     use HasFactory, SoftDeletes, HasManyEmployees, HasManyCompanies;
 
     protected $fillable = [
-        'full_name', 'phone', 'email', 'section', 'budget', 'location', 'zip', 'city', 'country', 'is_active', 'admin_id'
+        'full_name', 'phone', 'email', 'section', 'budget', 'location', 'zip', 'city', 'country', 'is_active'
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 }

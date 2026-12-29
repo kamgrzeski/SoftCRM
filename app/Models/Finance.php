@@ -12,9 +12,10 @@ class Finance extends Model
     use HasFactory, SoftDeletes, BelongsToCompany;
 
     protected $fillable = ['name', 'company_id', 'gross', 'net', 'vat', 'description', 'category', 'type', 'date',
-        'is_active', 'created_at', 'updated_at' ];
+        'is_active'];
 
     protected $casts = [
         'date' => 'datetime',
+        'is_active' => 'boolean',
     ];
 }

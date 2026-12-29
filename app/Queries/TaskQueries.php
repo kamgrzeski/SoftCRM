@@ -2,7 +2,6 @@
 
 namespace App\Queries;
 
-use App\Models\Setting;
 use App\Models\Task;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -22,8 +21,7 @@ class TaskQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Task::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 
     /**

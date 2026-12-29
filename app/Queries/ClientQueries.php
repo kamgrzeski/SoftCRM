@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\Client;
-use App\Models\Setting;
 
 /**
  * Class ClientsQueries
@@ -30,8 +29,7 @@ class ClientQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Client::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value ?? 10);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 
     /**

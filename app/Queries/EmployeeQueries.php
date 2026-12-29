@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\Employee;
-use App\Models\Setting;
 
 /**
  * Class EmployeesQueries
@@ -50,7 +49,6 @@ class EmployeeQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Employee::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 }

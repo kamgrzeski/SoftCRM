@@ -11,5 +11,9 @@ class Product extends Model
 {
     use HasFactory, SoftDeletes, HasManySales;
 
-    protected $fillable = ['name', 'category', 'count', 'price', 'is_active', 'admin_id'];
+    protected $fillable = ['name', 'category', 'count', 'price', 'is_active'];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 }

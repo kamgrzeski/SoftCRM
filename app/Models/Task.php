@@ -11,5 +11,10 @@ class Task extends Model
 {
     use HasFactory, SoftDeletes, BelongsToEmployee;
 
-    protected $fillable = ['name', 'employee_id', 'duration', 'is_active', 'completed', 'admin_id'];
+    protected $fillable = ['name', 'employee_id', 'duration', 'is_active', 'completed'];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'completed' => 'boolean',
+    ];
 }
