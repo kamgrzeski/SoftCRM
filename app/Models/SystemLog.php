@@ -16,18 +16,5 @@ class SystemLog extends Model
         'country',
     ];
 
-    public string $ip = '66.249.69.115';
-
     public $timestamps = false;
-
-    public function __construct(array $attributes = [])
-    {
-        parent::__construct($attributes);
-
-        $hostName = request()->getHttpHost();
-
-        if (strpos($hostName, 'localhost') !== 0) {
-            $this->ip = request()->ip();
-        }
-    }
 }

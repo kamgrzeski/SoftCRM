@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\Product;
-use App\Models\Setting;
 
 /**
  * Class ProductsQueries
@@ -40,8 +39,7 @@ class ProductQueries
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
         return Product::orderByDesc('id')
-            ->paginate(Setting::where('key', 'pagination_size')
-                ->get()->last()->value);
+            ->paginate(SettingQueries::getPaginationSize());
     }
 
     /**

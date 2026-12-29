@@ -13,6 +13,6 @@ trait HasManyDeals
      */
     public function deals(): HasMany
     {
-        return $this->hasMany(Deal::class, 'id');
+        return $this->hasMany(Deal::class, 'company_id');
     }
 }

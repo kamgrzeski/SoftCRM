@@ -12,5 +12,9 @@ class Deal extends Model
 {
     use HasFactory, SoftDeletes, BelongsToCompany, HasManyDealTerms;
 
-    protected $fillable = ['name', 'start_time', 'end_time', 'company_id', 'is_active', 'admin_id'];
+    protected $fillable = ['name', 'start_time', 'end_time', 'company_id', 'is_active'];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 }

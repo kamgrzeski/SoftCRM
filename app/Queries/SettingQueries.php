@@ -23,6 +23,17 @@ class SettingQueries
 
     public static function getSettingValue(string $key)
     {
-        return Setting::where('key', $key)->get()->last()?->value;
+        return Setting::where('key', $key)->latest('id')->value('value');
+    }
+
+    /**
+     * Get the number of rows per page for paginated lists.
+     * Falls back to 10 when the setting is missing or not a positive number.
+     */
+    public static function getPaginationSize(): int
+    {
+        $size = (int) Setting::where('key', 'pagination_size')->value('value');
+
+        return $size > 0 ? $size : 10;
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Queries;
 
-use App\Models\Setting;
 use App\Models\SystemLog;
 
 /**
@@ -39,7 +38,6 @@ class SystemLogQueries
      */
     public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
     {
-        return SystemLog::paginate(Setting::where('key', 'pagination_size')
-            ->get()->last()->value ?? 10);
+        return SystemLog::paginate(SettingQueries::getPaginationSize());
     }
 }
