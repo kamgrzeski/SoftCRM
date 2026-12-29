@@ -20,7 +20,7 @@ class FinancesService
     public function loadCalculateNetAndVatByGivenGross(float $gross): array
     {
         // TODO: Move this to settings table.
-        $getTaxValueFromConfig = Config::get('crm_settings.invoice_tax')  / 100;
+        $getTaxValueFromConfig = Config::get('crm_settings.invoice_tax') / 100;
         $getGrossValueFromInput = $gross;
 
         $vat = $getGrossValueFromInput * $getTaxValueFromConfig;
