@@ -3,18 +3,21 @@
 namespace App\Http\Controllers\CRM;
 
 use App\Actions\Auth\ChangePasswordAction;
+use App\Actions\Auth\LoginAdminAction;
+use App\Actions\Auth\LogoutAdminAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\LoginAdminRequest;
 use App\Models\Administrator;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
- * Class AdminController
+ * Class AuthController
  *
- * Controller for handling admin-related operations in the CRM.
+ * Controller for handling authentication operations (login, logout, password change) in the CRM.
  */
 class AuthController extends Controller
 {
@@ -29,29 +32,33 @@ class AuthController extends Controller
 
     /**
      * Process the admin login.
-     *
-     * @return RedirectResponse
      */
-    public function processLoginAdmin(LoginAdminRequest $request)
+    public function processLoginAdmin(LoginAdminRequest $request, LoginAdminAction $loginAdminAction): RedirectResponse
     {
-        // Validate the request.
-        if (auth()->attempt($request->validated())) {
-            return redirect()->to('/');
-        } else {
+        // Credentials have already been validated by LoginAdminRequest.
+        if (! $loginAdminAction->handle($request->validated())) {
             return redirect()->back()->with('message_error', 'Wrong email or password!');
         }
+
+        // Regenerate the session id after a successful login to prevent session fixation.
+        $request->session()->regenerate();
+
+        return redirect()->route('home');
     }
 
     /**
      * Logout the admin from the system.
      */
-    public function logout(): RedirectResponse
+    public function logout(Request $request, LogoutAdminAction $logoutAdminAction): RedirectResponse
     {
-        // Logout from system
-        auth()->logout();
+        // Log the administrator out of the guard.
+        $logoutAdminAction->handle();
 
-        // Redirect to login page
-        return redirect()->to('login')->with('message_success', 'You have been logged out from system.');
+        // Invalidate the whole session and issue a new CSRF token.
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('message_success', 'You have been logged out from system.');
     }
 
     /**
@@ -72,7 +79,7 @@ class AuthController extends Controller
         $validatedData = $request->validated();
 
         /** @var Administrator $administrator */
-        $administrator = auth()->user();
+        $administrator = Auth::user();
 
         // Change the password.
         $changePasswordAction->handle($administrator, $validatedData['new_password']);
@@ -84,6 +91,6 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         // Redirect to change password page.
-        return redirect()->to('password/reset')->with('message_success', 'Your password has been changed.');
+        return redirect()->route('password.reset')->with('message_success', 'Your password has been changed.');
     }
 }

@@ -11,7 +11,7 @@
             <img src="{{ asset('./images/avatar.png') }}" alt="Avatar" class="w-8 h-8 rounded-full mr-3">
 
             @if(auth()->check())
-                <span class="ml-2 hidden sm:block">Welcome {{{ auth()->user()->name }}}</span>
+                <span class="ml-2 hidden sm:block">Welcome {{ auth()->user()->name }}</span>
             @endif
             <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -20,7 +20,10 @@
         <div x-show="dropdownOpen" @click.away="dropdownOpen = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50">
             <a href="{{ route('settings.index') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Settings</a>
             <a href="{{ route('password.reset') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Password reset</a>
-            <a href="{{ route('logout') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Logout</a>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="block w-full text-left px-4 py-2 text-gray-800 hover:bg-gray-100">Logout</button>
+            </form>
         </div>
     </div>
 </header>
