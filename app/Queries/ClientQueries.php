@@ -2,7 +2,12 @@
 
 namespace App\Queries;
 
+use App\Enums\RoleType;
+use App\Models\Administrator;
 use App\Models\Client;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Class ClientsQueries
@@ -13,29 +18,33 @@ class ClientQueries
 {
     /**
      * Get all clients.
-     *
-     * @return \Illuminate\Database\Eloquent\Collection
      */
-    public static function getAll(): \Illuminate\Database\Eloquent\Collection
+    public static function getAll(): Collection
     {
         return Client::all();
     }
 
     /**
-     * Get paginated list of clients.
+     * Get paginated list of clients visible to the given administrator.
      *
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * Administrators without ADMIN_TYPE role only see the clients they own.
+     *
+     * @param  Administrator  $administrator  The administrator requesting the list.
+     * @param  int  $perPage  Number of rows per page.
      */
-    public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
+    public static function getPaginate(Administrator $administrator, int $perPage): LengthAwarePaginator
     {
-        return Client::orderByDesc('id')
-            ->paginate(SettingQueries::getPaginationSize());
+        return Client::query()
+            ->when(
+                $administrator->role_type !== RoleType::ADMIN_TYPE,
+                fn (Builder $query): Builder => $query->where('admin_id', $administrator->id)
+            )
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 
     /**
      * Get the count of all deactivated clients.
-     *
-     * @return int
      */
     public static function getDeactivated(): int
     {
@@ -44,8 +53,6 @@ class ClientQueries
 
     /**
      * Get the count of all clients.
-     *
-     * @return int
      */
     public static function getCountAll(): int
     {
@@ -54,8 +61,6 @@ class ClientQueries
 
     /**
      * Get the count of all clients created in the latest month.
-     *
-     * @return int
      */
     public static function getCountAllInLatestMonth(): int
     {

@@ -17,15 +17,20 @@
             <div class="w-full bg-white shadow-md rounded-lg mb-3">
                 <div class="p-6 flex justify-between items-center">
                     <p class="text-xl">Client details: {{ $client->full_name }}</p>
-                    <a href="{{ url()->previous() }}">
-                        <form method="POST" action="{{ route('clients.delete', $client) }}" class="inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="bg-red-500 text-white active:bg-red-600 font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none ease-linear transition-all duration-150">
-                                Delete this client
-                            </button>
-                        </form>
-                    </a>
+                    <div class="flex items-center space-x-2">
+                        <a href="{{ url()->previous() }}" class="bg-gray-500 text-white font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none ease-linear transition-all duration-150">
+                            Back
+                        </a>
+                        @can('delete', $client)
+                            <form method="POST" action="{{ route('clients.delete', $client) }}" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="bg-red-500 text-white active:bg-red-600 font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none ease-linear transition-all duration-150">
+                                    Delete this client
+                                </button>
+                            </form>
+                        @endcan
+                    </div>
                 </div>
             </div>
 
@@ -40,13 +45,13 @@
                         <li class="mr-1">
                             <a href="#" @click.prevent="tab = 'companies'" :class="{ 'border-grey-500 text-grey-500 border-t border-r border-l rounded-t': tab === 'companies' }" class="bg-white inline-block py-2 px-4 text-grey-700">
                                 Assigned companies
-                                <span class="ml-2 bg-yellow-500 text-white rounded-full px-2 py-1 text-xs">{{ count($client->companies) }}</span>
+                                <span class="ml-2 bg-yellow-500 text-white rounded-full px-2 py-1 text-xs">{{ $client->companies_count }}</span>
                             </a>
                         </li>
                         <li class="mr-1">
                             <a href="#" @click.prevent="tab = 'employees'" :class="{ 'border-grey-500 text-grey-500 border-t border-r border-l rounded-t': tab === 'employees' }" class="bg-white inline-block py-2 px-4 text-grey-700">
                                 Assigned employees
-                                <span class="ml-2 bg-yellow-500 text-white rounded-full px-2 py-1 text-xs">{{ count($client->employees) }}</span>
+                                <span class="ml-2 bg-yellow-500 text-white rounded-full px-2 py-1 text-xs">{{ $client->employees_count }}</span>
                             </a>
                         </li>
                     </ul>
@@ -76,7 +81,7 @@
                                     <th class="px-4 py-2">Budget</th>
                                     <td class="px-4 py-2">
                                         <button type="submit" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-1 px-4 border border-gray-400 rounded shadow">
-                                            {{ $client->formattedBudget }}
+                                            {{ \Cknow\Money\Money::{$currency}($client->budget) }}
                                         </button>
                                     </td>
                                 </tr>

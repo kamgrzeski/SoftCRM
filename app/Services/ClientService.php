@@ -4,9 +4,7 @@ namespace App\Services;
 
 use App\Models\Client;
 use App\Queries\ClientQueries;
-use App\Queries\SettingQueries;
 use App\Traits\Language;
-use Cknow\Money\Money;
 
 /**
  * Class ClientService
@@ -18,29 +16,27 @@ class ClientService
     use Language;
 
     /**
-     * Load details of a specific client.
+     * Load the relation counts and relations needed by the client details view.
      *
-     * @param Client $client
-     * @return Client
+     * Adds companies_count and employees_count attributes and loads both relations.
      */
     public function loadClientDetails(Client $client): Client
     {
-        $client->formattedBudget = Money::{SettingQueries::getSettingValue('currency')}($client->budget);
+        $client->loadCount(['companies', 'employees']);
+        $client->loadMissing(['companies', 'employees']);
 
         return $client;
     }
 
     /**
      * Load the list of clients added in the latest month.
-     *
-     * @return float
      */
     public function loadClientsInLatestMonth(): float
     {
         $clientsCountInLatestMonth = ClientQueries::getCountAllInLatestMonth();
         $allClientCount = ClientQueries::getCountAll();
 
-        if($clientsCountInLatestMonth == 0) {
+        if ($clientsCountInLatestMonth == 0) {
             return 0;
         }
 
