@@ -3,15 +3,14 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class ChangePasswordRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     *
-     * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -19,14 +18,14 @@ class ChangePasswordRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array
+     * @return array<string, array<int, mixed>>
      */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'old_password' => ['required'],
-            'new_password' => ['required'],
-            'confirm_password' => ['required', 'same:new_password']
+            'old_password' => ['required', 'string', 'current_password'],
+            'new_password' => ['required', 'string', 'different:old_password', Password::min(12)],
+            'confirm_password' => ['required', 'string', 'same:new_password'],
         ];
     }
 }
