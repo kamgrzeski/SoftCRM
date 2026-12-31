@@ -15,6 +15,7 @@ class StoreClientJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     private array $validatedData;
+
     private Administrator $admin;
 
     /**
@@ -30,17 +31,11 @@ class StoreClientJob implements ShouldQueue
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
-    public function handle()
+    public function handle(): void
     {
-        $model = new Client();
-
-        foreach($this->validatedData as $key => $value) {
-            $model->$key = $value;
-        }
-
+        $model = new Client;
+        $model->fill($this->validatedData);
         $model->admin_id = $this->admin->id;
 
         $model->save();

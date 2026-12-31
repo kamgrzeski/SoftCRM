@@ -43,7 +43,7 @@
                                     'name' => 'Phone',
                                     'inputId' => 'phone',
                                     'inputName' => 'phone',
-                                    'inputType' => 'number',
+                                    'inputType' => 'tel',
                                     'inputRequired' => true
                                 ])
 

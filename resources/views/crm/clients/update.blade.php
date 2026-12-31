@@ -17,10 +17,8 @@
             <div class="w-full bg-white shadow-md rounded-lg mb-3">
                 <div class="p-6 flex justify-between items-center">
                     <p class="text-xl">Update client: {{ $client->full_name }}</p>
-                    <a href="{{ url()->previous() }}">
-                        <button class="bg-gray-500 text-white font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none ease-linear transition-all duration-150" type="button">
-                            Back
-                        </button>
+                    <a href="{{ url()->previous() }}" class="bg-gray-500 text-white font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none ease-linear transition-all duration-150">
+                        Back
                     </a>
                 </div>
             </div>
@@ -45,7 +43,7 @@
                                     'name' => 'Phone',
                                     'inputId' => 'phone',
                                     'inputName' => 'phone',
-                                    'inputType' => 'number',
+                                    'inputType' => 'tel',
                                     'inputValue' => $client->phone,
                                     'inputRequired' => true
                                 ])

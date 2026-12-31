@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\CRM;
 
+use App\Actions\Client\DeleteClientAction;
+use App\Actions\Client\StoreClientAction;
+use App\Actions\Client\ToggleClientActiveAction;
+use App\Actions\Client\UpdateClientAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ClientStoreRequest;
 use App\Http\Requests\ClientUpdateRequest;
-use App\Jobs\Client\StoreClientJob;
-use App\Jobs\Client\UpdateClientJob;
-use App\Jobs\StoreSystemLogJob;
+use App\Models\Administrator;
 use App\Models\Client;
 use App\Queries\ClientQueries;
+use App\Queries\SettingQueries;
 use App\Services\ClientService;
-use Illuminate\Foundation\Bus\DispatchesJobs;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 /**
  * Class ClientController
@@ -20,13 +24,10 @@ use Illuminate\Foundation\Bus\DispatchesJobs;
  */
 class ClientController extends Controller
 {
-    use DispatchesJobs;
-
     private ClientService $clientService;
+
     /**
      * ClientController constructor.
-     *
-     * @param ClientService $clientService
      */
     public function __construct(ClientService $clientService)
     {
@@ -35,117 +36,108 @@ class ClientController extends Controller
 
     /**
      * Render the form for creating a new client record.
-     *
-     * @return \Illuminate\View\View
      */
-    public function processRenderCreateForm(): \Illuminate\View\View
+    public function processRenderCreateForm(): View
     {
-        // Return the view for creating a new client record.
+        $this->authorize('create', Client::class);
+
         return view('crm.clients.create');
     }
 
     /**
      * Show the details of a specific client record.
-     *
-     * @param Client $client
-     * @return \Illuminate\View\View
      */
-    public function processShowClientDetails(Client $client): \Illuminate\View\View
+    public function processShowClientDetails(Client $client): View
     {
-        // Return the view with the client details.
-        return view('crm.clients.show')->with(['client' => $this->clientService->loadClientDetails($client)]);
+        $this->authorize('view', $client);
+
+        return view('crm.clients.show')->with([
+            'client' => $this->clientService->loadClientDetails($client),
+            'currency' => SettingQueries::getSettingValue('currency'),
+        ]);
     }
 
     /**
      * Render the form for updating an existing client record.
-     *
-     * @param Client $client
-     * @return \Illuminate\View\View
      */
-    public function processRenderUpdateForm(Client $client): \Illuminate\View\View
+    public function processRenderUpdateForm(Client $client): View
     {
-        // Return the view for updating the client record.
-        return view('crm.clients.update')->with(['client' => $this->clientService->loadClientDetails($client)]);
+        $this->authorize('update', $client);
+
+        return view('crm.clients.update')->with(['client' => $client]);
     }
 
     /**
-     * List all client records with pagination.
-     *
-     * @return \Illuminate\View\View
+     * List client records with pagination.
      */
-    public function processListOfClients(): \Illuminate\View\View
+    public function processListOfClients(): View
     {
-        // Return the view with the paginated list of clients.
+        $this->authorize('viewAny', Client::class);
+
+        $administrator = $this->currentAdministrator();
+
         return view('crm.clients.index')->with([
-            'clients' => ClientQueries::getPaginate()
+            'clients' => ClientQueries::getPaginate($administrator, SettingQueries::getPaginationSize()),
+            'currency' => SettingQueries::getSettingValue('currency'),
         ]);
     }
 
     /**
      * Store a new client record.
-     *
-     * @param ClientStoreRequest $request
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
      */
-    public function processStoreClient(ClientStoreRequest $request): \Illuminate\Http\RedirectResponse
+    public function processStoreClient(ClientStoreRequest $request, StoreClientAction $action): RedirectResponse
     {
-        // StoreClientJob is a job that stores the client model.
-        $this->dispatchSync(new StoreClientJob($request->validated(), auth()->user()));
+        $this->authorize('create', Client::class);
 
-        // StoreSystemLogJob is a job that stores the system log.
-        $this->dispatchSync(new StoreSystemLogJob('ClientsModel has been added.', 201, auth()->id()));
+        $action->handle($request->validated(), $this->currentAdministrator());
 
-        // Redirect to the clients page with a success message.
-        return redirect()->to('clients')->with('message_success', $this->getMessage('messages.client_store'));
+        return redirect()->route('clients.index')->with('message_success', $this->getMessage('messages.client_store'));
     }
 
     /**
      * Update an existing client record.
-     *
-     * @param ClientUpdateRequest $request
-     * @param Client $client
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
      */
-    public function processUpdateClient(ClientUpdateRequest $request, Client $client)
+    public function processUpdateClient(ClientUpdateRequest $request, Client $client, UpdateClientAction $action): RedirectResponse
     {
-        // UpdateClientJob is a job that updates the client model.
-        $this->dispatchSync(new UpdateClientJob($request->validated(), $client));
+        $this->authorize('update', $client);
 
-        // Redirect to the clients page with a success message.
-        return redirect()->to('clients')->with('message_success', $this->getMessage('messages.client_update'));
+        $action->handle($client, $request->validated(), $this->currentAdministrator());
+
+        return redirect()->route('clients.index')->with('message_success', $this->getMessage('messages.client_update'));
     }
 
     /**
      * Delete a client record.
-     *
-     * @param Client $client
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
      */
-    public function processDeleteClient(Client $client): \Illuminate\Http\RedirectResponse
+    public function processDeleteClient(Client $client, DeleteClientAction $action): RedirectResponse
     {
-        // Delete the client model.
-        $client->delete();
+        $this->authorize('delete', $client);
 
-        // Redirect to the clients page with a success message.
-        return redirect()->to('clients')->with('message_success', $this->getMessage('messages.client_delete'));
+        $action->handle($client, $this->currentAdministrator());
+
+        return redirect()->route('clients.index')->with('message_success', $this->getMessage('messages.client_delete'));
     }
 
     /**
-     * Set the active status of a client record.
-     *
-     * @param Client $client
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * Toggle the active status of a client record.
      */
-    public function processClientSetIsActive(Client $client): \Illuminate\Http\RedirectResponse
+    public function processClientSetIsActive(Client $client, ToggleClientActiveAction $action): RedirectResponse
     {
-        // UpdateClientJob is a job that updates the client model.
-        $this->dispatchSync(new UpdateClientJob(['is_active' => ! $client->is_active], $client));
+        $this->authorize('toggleActive', $client);
 
-        // Redirect to the clients page with a success message.
+        $action->handle($client, $this->currentAdministrator());
+
         return redirect()->back()->with('message_success', $this->getMessage('messages.client_update'));
+    }
+
+    /**
+     * Get the authenticated administrator. The route is protected by the auth middleware.
+     */
+    private function currentAdministrator(): Administrator
+    {
+        /** @var Administrator $administrator */
+        $administrator = auth()->user();
+
+        return $administrator;
     }
 }

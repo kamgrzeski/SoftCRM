@@ -11,17 +11,20 @@ use App\Http\Controllers\CRM\SalesController;
 use App\Http\Controllers\CRM\SettingsController;
 use App\Http\Controllers\CRM\TasksController;
 use App\Http\Controllers\DashboardController;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
-
 Route::get('login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('login/process', [AuthController::class, 'processLoginAdmin'])->name('login.process');
-Route::get('password/reset', [AuthController::class, 'renderChangePasswordView'])->name('password.reset');
-Route::post('password/reset/process', [AuthController::class, 'processChangePassword'])->name('password.reset.process');
+Route::post('login/process', [AuthController::class, 'processLoginAdmin'])->name('login.process')->middleware('throttle:5,1');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', AuthenticateSession::class])->group(function () {
+    Route::get('password/reset', [AuthController::class, 'renderChangePasswordView'])->name('password.reset');
+    Route::post('password/reset/process', [AuthController::class, 'processChangePassword'])->name('password.reset.process')->middleware('throttle:6,1');
+});
 
-    Route::get('logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware(['auth', AuthenticateSession::class])->group(function () {
+
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::get('/reload-info', [DashboardController::class, 'processReloadInformation'])->name('reload.info');
