@@ -14,10 +14,11 @@ class ToggleClientActiveAction
      */
     public function handle(Client $client, Administrator $administrator): void
     {
-        DB::transaction(function () use ($client, $administrator): void {
+        DB::transaction(function () use ($client): void {
             $client->update(['is_active' => ! $client->is_active]);
-
-            StoreSystemLogJob::dispatchSync('ClientsModel active status has been changed.', 200, $administrator->id);
         });
+
+        // Logged after commit so the GeoIP HTTP lookup does not hold the transaction.
+        StoreSystemLogJob::dispatchSync('ClientsModel active status has been changed.', 200, $administrator->id);
     }
 }

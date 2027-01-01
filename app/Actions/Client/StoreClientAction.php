@@ -16,14 +16,17 @@ class StoreClientAction
      */
     public function handle(array $data, Administrator $administrator): Client
     {
-        return DB::transaction(function () use ($data, $administrator): Client {
+        $client = DB::transaction(function () use ($data, $administrator): Client {
             $client = new Client($data);
             $client->admin_id = $administrator->id;
             $client->save();
 
-            StoreSystemLogJob::dispatchSync('ClientsModel has been added.', 201, $administrator->id);
-
             return $client;
         });
+
+        // Logged after commit: the GeoIP lookup is an HTTP call and must not hold the transaction or roll back the client.
+        StoreSystemLogJob::dispatchSync('ClientsModel has been added.', 201, $administrator->id);
+
+        return $client;
     }
 }

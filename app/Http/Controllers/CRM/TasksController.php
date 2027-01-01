@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers\CRM;
 
+use App\Actions\Task\DeleteTaskAction;
+use App\Actions\Task\StoreTaskAction;
+use App\Actions\Task\ToggleTaskActiveAction;
+use App\Actions\Task\ToggleTaskCompletedAction;
+use App\Actions\Task\UpdateTaskAction;
+use App\Exceptions\Task\TaskNotCompletedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TaskStoreRequest;
 use App\Http\Requests\TaskUpdateRequest;
-use App\Jobs\StoreSystemLogJob;
-use App\Jobs\Task\StoreTaskJob;
-use App\Jobs\Task\UpdateTaskJob;
+use App\Models\Administrator;
 use App\Models\Task;
 use App\Queries\TaskQueries;
 use App\Services\EmployeesService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 /**
  * Class TasksController
@@ -24,8 +29,6 @@ class TasksController extends Controller
 
     /**
      * TasksController constructor.
-     *
-     * @param EmployeesService $employeesService
      */
     public function __construct(EmployeesService $employeesService)
     {
@@ -34,148 +37,119 @@ class TasksController extends Controller
 
     /**
      * Render the form for creating a new task record.
-     *
-     * @return \Illuminate\View\View
      */
-    public function processRenderCreateForm(): \Illuminate\View\View
+    public function processRenderCreateForm(): View
     {
-        // Load the employees for the task.
+        $this->authorize('create', Task::class);
+
         return view('crm.tasks.create')->with(['employees' => $this->employeesService->loadEmployees()]);
     }
 
     /**
      * List all task records with pagination.
-     *
-     * @return \Illuminate\View\View
      */
-    public function processListOfTasks(): \Illuminate\View\View
+    public function processListOfTasks(): View
     {
-        // Load the tasks with pagination.
+        $this->authorize('viewAny', Task::class);
+
         return view('crm.tasks.index')->with(['tasks' => TaskQueries::getPaginate()]);
     }
 
     /**
      * Show the details of a specific task record.
-     *
-     * @param Task $task
-     * @return \Illuminate\View\View
      */
-    public function processShowTasksDetails(Task $task): \Illuminate\View\View
+    public function processShowTasksDetails(Task $task): View
     {
-        // Load the task record.
-        return view('crm.tasks.show')->with(['task' => $task]);
+        $this->authorize('view', $task);
+
+        return view('crm.tasks.show')->with(['task' => $task->load('employee')]);
     }
 
     /**
      * Render the form for updating an existing task record.
-     *
-     * @param Task $task
-     * @return \Illuminate\View\View
      */
-    public function processRenderUpdateForm(Task $task): \Illuminate\View\View
+    public function processRenderUpdateForm(Task $task): View
     {
-        // Load the task record for editing.
+        $this->authorize('update', $task);
+
         return view('crm.tasks.update')->with([
             'task' => $task,
-            'employees' => $this->employeesService->loadEmployees()
+            'employees' => $this->employeesService->loadEmployees(),
         ]);
     }
 
     /**
      * Store a new task record.
-     *
-     * @param TaskStoreRequest $request
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
      */
-    public function processStoreTask(TaskStoreRequest $request): \Illuminate\Http\RedirectResponse
+    public function processStoreTask(TaskStoreRequest $request, StoreTaskAction $action): RedirectResponse
     {
-        // Store task.
-        $this->dispatchSync(new StoreTaskJob($request->validated(), auth()->user()));
+        $this->authorize('create', Task::class);
 
-        // Log the task creation.
-        $this->dispatchSync(new StoreSystemLogJob('Task has been added.', 201, auth()->id()));
+        $action->handle($request->validated(), $this->currentAdministrator());
 
-        // Redirect to the tasks page with a success message.
-        return redirect()->to('tasks')->with('message_success', $this->getMessage('messages.task_store'));
+        return redirect()->route('tasks.index')->with('message_success', $this->getMessage('messages.task_store'));
     }
 
     /**
      * Update an existing task record.
-     *
-     * @param TaskUpdateRequest $request
-     * @param Task $task
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
      */
-    public function processUpdateTask(TaskUpdateRequest $request, Task $task): \Illuminate\Http\RedirectResponse
+    public function processUpdateTask(TaskUpdateRequest $request, Task $task, UpdateTaskAction $action): RedirectResponse
     {
-        // Update task.
-        $this->dispatchSync(new UpdateTaskJob($request->validated(), $task));
+        $this->authorize('update', $task);
 
-        // Log the task update.
-        return redirect()->to('tasks')->with('message_success', $this->getMessage('messages.task_update'));
+        $action->handle($task, $request->validated(), $this->currentAdministrator());
+
+        return redirect()->route('tasks.index')->with('message_success', $this->getMessage('messages.task_update'));
     }
 
     /**
-     * Delete a task record.
-     *
-     * @param Task $task
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * Delete a completed task record. Tasks that are not completed are rejected with an error message.
      */
-    public function processDeleteTask(Task $task): \Illuminate\Http\RedirectResponse
+    public function processDeleteTask(Task $task, DeleteTaskAction $action): RedirectResponse
     {
-        // Check if the task is completed.
-        if (! $task->completed) {
+        $this->authorize('delete', $task);
+
+        try {
+            $action->handle($task, $this->currentAdministrator());
+        } catch (TaskNotCompletedException) {
             return redirect()->back()->with('message_error', $this->getMessage('messages.task_uncompleted'));
         }
 
-        // Delete task.
-        $task->delete();
-
-        // Log the task deletion.
-        $this->dispatchSync(new StoreSystemLogJob('Tasks has been deleted with id: ' . $task->id, 201, auth()->id()));
-
-        // Redirect to the tasks page with a success message.
-        return redirect()->to('tasks')->with('message_success', $this->getMessage('messages.task_delete'));
+        return redirect()->route('tasks.index')->with('message_success', $this->getMessage('messages.task_delete'));
     }
 
     /**
-     * Set the active status of a task record.
-     *
-     * @param Task $task
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * Toggle the active status of a task record.
      */
-    public function processTaskSetIsActive(Task $task): \Illuminate\Http\RedirectResponse
+    public function processTaskSetIsActive(Task $task, ToggleTaskActiveAction $action): RedirectResponse
     {
-        // Update the task status.
-        $this->dispatchSync(new UpdateTaskJob(['is_active' => ! $task->is_active], $task));
+        $this->authorize('toggleActive', $task);
 
-        // Log the task status change.
-        $this->dispatchSync(new StoreSystemLogJob('Tasks has been enabled with id: ' . $task->id, 201, auth()->id()));
+        $action->handle($task, $this->currentAdministrator());
 
-        // Redirect to the tasks page with a success message.
-        return redirect()->to('tasks')->with('message_success', $this->getMessage('messages.task_update'));
+        return redirect()->route('tasks.index')->with('message_success', $this->getMessage('messages.task_update'));
     }
 
     /**
-     * Set a task record to complete.
-     *
-     * @param Task $task
-     * @return RedirectResponse
-     * @throws \Exception
+     * Toggle the completed status of a task record.
      */
-    public function processSetTaskToCompleted(Task $task): \Illuminate\Http\RedirectResponse
+    public function processSetTaskToCompleted(Task $task, ToggleTaskCompletedAction $action): RedirectResponse
     {
-        // Update the task to complete.
-        $this->dispatchSync(new UpdateTaskJob(['completed' => ! $task->completed], $task));
+        $this->authorize('toggleCompleted', $task);
 
-        // Log the task completion.
-        $this->dispatchSync(new StoreSystemLogJob('Tasks has been completed with id: ' . $task->id, 201, auth()->id()));
+        $action->handle($task, $this->currentAdministrator());
 
-        // Redirect to the tasks page with a success message.
         return redirect()->back()->with('message_success', $this->getMessage('messages.task_completed'));
+    }
+
+    /**
+     * Get the authenticated administrator. The route is protected by the auth middleware.
+     */
+    private function currentAdministrator(): Administrator
+    {
+        /** @var Administrator $administrator */
+        $administrator = auth()->user();
+
+        return $administrator;
     }
 }
