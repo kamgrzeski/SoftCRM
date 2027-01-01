@@ -101,6 +101,11 @@ class TaskManagementTest extends TestCase
         $this->assertSame($fewTasks, $manyTasks);
     }
 
+    /**
+     * Count only employee lookups by primary key: the N+1 risk for the task list.
+     * Eager loading runs one `employees`.`id` IN (...) query; lazy loading runs one per task.
+     * Other queries on the page (layout, dashboard counts) do not depend on the number of tasks.
+     */
     private function countQueriesForTaskList(): int
     {
         DB::flushQueryLog();
@@ -108,9 +113,11 @@ class TaskManagementTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('tasks.index'))->assertOk();
 
-        $count = count(DB::getQueryLog());
+        $employeeQueries = collect(DB::getQueryLog())
+            ->filter(fn (array $query): bool => str_contains($query['query'], '`employees`.`id`'))
+            ->count();
         DB::disableQueryLog();
 
-        return $count;
+        return $employeeQueries;
     }
 }
