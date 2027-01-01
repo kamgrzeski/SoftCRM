@@ -3,6 +3,7 @@
 namespace App\Queries;
 
 use App\Models\Task;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -15,19 +16,16 @@ class TaskQueries
 {
     /**
      * Get paginated list of tasks.
-     *
-     * @return \Illuminate\Pagination\LengthAwarePaginator
      */
-    public static function getPaginate(): \Illuminate\Pagination\LengthAwarePaginator
+    public static function getPaginate(): LengthAwarePaginator
     {
-        return Task::orderByDesc('id')
+        return Task::with('employee')
+            ->orderByDesc('id')
             ->paginate(SettingQueries::getPaginationSize());
     }
 
     /**
      * Get the count of all tasks.
-     *
-     * @return int
      */
     public static function countAll(): int
     {
@@ -36,8 +34,6 @@ class TaskQueries
 
     /**
      * Get the count of all completed tasks.
-     *
-     * @return int
      */
     public static function getCountCompleted(): int
     {
@@ -47,8 +43,6 @@ class TaskQueries
 
     /**
      * Get the count of all uncompleted tasks.
-     *
-     * @return int
      */
     public static function getAllUncompletedTasks(): int
     {
@@ -59,8 +53,7 @@ class TaskQueries
     /**
      * Get the count of tasks assigned to a specific employee.
      *
-     * @param mixed $id The ID of the employee.
-     * @return int
+     * @param  mixed  $id  The ID of the employee.
      */
     public static function getEmployeesTaskCount(mixed $id): int
     {
@@ -69,23 +62,20 @@ class TaskQueries
 
     /**
      *  Get the count of tasks assigned to a specific project.
-     *
-     * @return Collection
      */
-    public static function getAllForFormat(): \Illuminate\Support\Collection
+    public static function getAllForFormat(): Collection
     {
         return Task::all()->sortBy('created_at', 0, true)->slice(0, 5);
     }
 
     /**
      * Format tasks for display.
-     *
-     * @return array
      */
     public static function formatTasks(): array
     {
         return Task::get()->map(function ($task) {
             $nameTask = Str::limit($task->name, 70);
+
             return [
                 'id' => $task->id,
                 'name' => $nameTask,

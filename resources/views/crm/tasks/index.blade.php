@@ -45,7 +45,11 @@
                                 <td class="px-4 py-2 text-center border border-gray-300">{{ $key+1 }}</td>
                                 <td class="px-4 py-2 text-center border border-gray-300">{{ $task->name }}</td>
                                 <td class="px-4 py-2 text-center border border-gray-300">
-                                    <a href="{{ route('employees.view',$task->employee->id) }}">{{ $task->employee->full_name }}</a>
+                                    @if($task->employee?->id)
+                                        <a href="{{ route('employees.view', $task->employee?->id) }}">{{ $task->employee?->full_name ?? '-' }}</a>
+                                    @else
+                                        -
+                                    @endif
                                 </td>
                                 <td class="px-4 py-2 text-center border border-gray-300">{{ $task->duration . ' days' }}</td>
                                 <td class="px-4 py-2 text-center border border-gray-300">{{ $task->completed ? 'Yes' : 'No' }}</td>

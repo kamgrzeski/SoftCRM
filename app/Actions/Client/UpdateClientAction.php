@@ -16,10 +16,11 @@ class UpdateClientAction
      */
     public function handle(Client $client, array $data, Administrator $administrator): void
     {
-        DB::transaction(function () use ($client, $data, $administrator): void {
+        DB::transaction(function () use ($client, $data): void {
             $client->update($data);
-
-            StoreSystemLogJob::dispatchSync('ClientsModel has been updated.', 200, $administrator->id);
         });
+
+        // Logged after commit so the GeoIP HTTP lookup does not hold the transaction.
+        StoreSystemLogJob::dispatchSync('ClientsModel has been updated.', 200, $administrator->id);
     }
 }

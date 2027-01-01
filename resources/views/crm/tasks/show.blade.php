@@ -52,7 +52,11 @@
                                 <tr class="border-b">
                                     <th class="px-4 py-2">Assigned employee</th>
                                     <td class="px-4 py-2">
-                                        <a href="{{ route('employees.view', $task->employee->id) }}">{{ $task->employee->full_name }}</a>
+                                        @if($task->employee?->id)
+                                            <a href="{{ route('employees.view', $task->employee?->id) }}">{{ $task->employee?->full_name ?? '-' }}</a>
+                                        @else
+                                            -
+                                        @endif
                                     </td>
                                 </tr>
 
