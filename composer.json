@@ -10,20 +10,20 @@
     "require": {
         "php": "^8.3",
         "laravel/framework": "^12.78",
-        "laravel/tinker": "^2.11"
+        "laravel/tinker": "^3.0"
     },
     "require-dev": {
         "barryvdh/laravel-dompdf": "^v3.1.2",
         "cknow/laravel-money": "^v8.5.0",
         "fakerphp/faker": "^1.24",
-        "icehouse-ventures/laravel-chartjs": "^4.2",
+        "icehouse-ventures/laravel-chartjs": "^5.0",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.33",
         "mockery/mockery": "^1.6",
-        "nunomaduro/collision": "v8.6",
-        "phpunit/phpunit": "^11.5",
-        "psalm/plugin-laravel": "^3.0",
-        "vimeo/psalm": "^6.5"
+        "nunomaduro/collision": "^8.10",
+        "phpunit/phpunit": "^12.5",
+        "psalm/plugin-laravel": "^4.39",
+        "vimeo/psalm": "^7.0"
     },
     "autoload": {
         "psr-4": {
